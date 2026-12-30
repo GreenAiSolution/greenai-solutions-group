@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """build_studio_home.py - writes index.html (Clipcode, formerly GreenAI Digital).
 2026-11-01: three services for local service businesses - SEO (get found), ad management (get clicked now),
-automation (don't lose them). Run from anywhere: python3 tools/build_studio_home.py
+automation (don't lose them). 2026-12-29: a fourth, Real-Work Videos (get seen), lime accent, pieces in clipcode_videos.py. Run from anywhere: python3 tools/build_studio_home.py
 Assets: gai-ads.css, gai-ads.js, reel/{posters,previews}/. Full films stay in art/films and film/."""
 import os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from clipcode_pricing import plans_section
+from clipcode_pricing import plans_section, videos_price_line
+import clipcode_videos as vid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FILMS = [  # slug, title, line, full film
@@ -108,8 +109,8 @@ JSONLD = json.dumps({
  "address":{"@type":"PostalAddress","addressLocality":"Gilbert","addressRegion":"AZ","postalCode":"85296","addressCountry":"US"},
  "areaServed":"Phoenix metro, Arizona",
  "sameAs":["https://www.instagram.com/clipcode.ai/","https://www.instagram.com/poolprime.ai/"],
- "description":"Clipcode (formerly GreenAI Digital) helps local service businesses in the Phoenix area get found, get clicked and never lose a lead: local SEO and Google Business Profile work, Google and Facebook/Instagram ad management, and automations that text back every lead, follow up missed calls and ask for reviews.",
- "makesOffer":[{"@type":"Offer","name":"Local SEO: Google Business Profile, map rankings, service and city pages, reviews","price":"1097","priceCurrency":"USD"},{"@type":"Offer","name":"Ad management: Google ads and Facebook/Instagram ads","price":"897","priceCurrency":"USD"},{"@type":"Offer","name":"Automation: instant lead text-back, missed-call follow-up, quote follow-up, review requests","price":"347","priceCurrency":"USD"}]
+ "description":"Clipcode (formerly GreenAI Digital) helps local service businesses in the Phoenix area get found, get clicked and never lose a lead: local SEO and Google Business Profile work, Google and Facebook/Instagram ad management, automations that text back every lead, follow up missed calls and ask for reviews, and short videos made from each business's own job photos and clips.",
+ "makesOffer":[{"@type":"Offer","name":"Local SEO: Google Business Profile, map rankings, service and city pages, reviews","price":"1097","priceCurrency":"USD"},{"@type":"Offer","name":"Ad management: Google ads and Facebook/Instagram ads","price":"897","priceCurrency":"USD"},{"@type":"Offer","name":"Automation: instant lead text-back, missed-call follow-up, quote follow-up, review requests","price":"347","priceCurrency":"USD"},{"@type":"Offer","name":"Real-work videos: short videos made from the business's own job photos and clips, for Reels, TikTok, YouTube Shorts and ads"}]
 }, indent=2)
 
 HTML = f'''<!doctype html>
@@ -132,11 +133,12 @@ HTML = f'''<!doctype html>
 <link rel="icon" type="image/png" href="assets/brand/clipcode-favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/brand/clipcode-apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/Montserrat-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gai-ads.css?v=7">
+<link rel="stylesheet" href="gai-ads.css?v=8">
 <script type="application/ld+json">{JSONLD}</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+{vid.SVG_DEFS}
 <div class="progress" id="progress" aria-hidden="true"></div>
 <div class="cursor" id="cursor" aria-hidden="true">PLAY</div>
 <a class="skip" href="#main">Skip to content</a>
@@ -145,7 +147,7 @@ HTML = f'''<!doctype html>
   <div class="wrap nav__in">
     <a class="brand" href="#top" aria-label="Clipcode, back to top"><img src="assets/brand/clipcode-wordmark.svg" alt="clipcode.ai" width="129" height="30"></a>
     <nav class="links" id="links" aria-label="Sections">
-      <a href="#seo">SEO</a><a href="#ads">Ads</a><a href="#automations">Automation</a><a href="#plans">Pricing</a><a href="#trades">Your trade</a><a href="#contact">Contact</a>
+      <a href="#seo">SEO</a><a href="#ads">Ads</a><a href="#automations">Automation</a><a href="#videos">Videos</a><a href="#plans">Pricing</a><a href="#trades">Your trade</a><a href="#contact">Contact</a>
     </nav>
     <a class="btn btn--go nav__cta" href="#contact" data-plan="check">Free growth check</a>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="links" aria-label="Menu"><span></span><span></span></button>
@@ -157,12 +159,12 @@ HTML = f'''<!doctype html>
 <section class="hero is-auto" id="top">
   <div class="wrap hero__grid">
     <div>
-      <span class="kicker rise" style="--d:.15s">SEO &middot; Ads &middot; Automation &middot; Gilbert, Arizona</span>
+      <span class="kicker rise" style="--d:.15s">SEO &middot; Ads &middot; Automation &middot; Videos &middot; Gilbert, Arizona</span>
       <h1 class="rise" style="--d:.3s">Get found. Get clicked. <span class="sp">Never lose a lead.</span></h1>
-      <p class="lede rise" style="--d:.5s">We help local service businesses grow three ways: SEO so customers find you on Google, ads so the phone rings this week, and automation so every lead gets an answer in under a minute.</p>
+      <p class="lede rise" style="--d:.5s">We help local service businesses grow: SEO so customers find you on Google, ads so the phone rings this week, automation so every lead gets an answer in under a minute, and videos that put your real work in the feed.</p>
       <div class="hero__cta rise" style="--d:.7s">
         <a class="btn btn--go btn--lg" href="#contact" data-plan="check">Get a free growth check <span class="arrow">&rarr;</span></a>
-        <a class="btn btn--ghost btn--lg" href="#services">See the three services</a>
+        <a class="btn btn--ghost btn--lg" href="#services">See the four services</a>
       </div>
       <p class="hero__note rise" style="--d:.9s">Set up by a real person. You keep your Google and ad accounts.</p>
     </div>
@@ -193,21 +195,22 @@ HTML = f'''<!doctype html>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__in">
-  <span>Google profile</span><span>Map top 3</span><span>City pages</span><span>Reviews</span><span>Google ads</span><span>Instagram ads</span><span>Text back</span><span>Missed calls</span><span>Follow-up</span>
-  <span>Google profile</span><span>Map top 3</span><span>City pages</span><span>Reviews</span><span>Google ads</span><span>Instagram ads</span><span>Text back</span><span>Missed calls</span><span>Follow-up</span>
+  <span>Google profile</span><span>Map top 3</span><span>City pages</span><span>Reviews</span><span>Google ads</span><span>Instagram ads</span><span>Text back</span><span>Missed calls</span><span>Follow-up</span><span>Real-work videos</span>
+  <span>Google profile</span><span>Map top 3</span><span>City pages</span><span>Reviews</span><span>Google ads</span><span>Instagram ads</span><span>Text back</span><span>Missed calls</span><span>Follow-up</span><span>Real-work videos</span>
 </div></div>
 
 <section class="sec" id="services">
   <a class="anchor" id="about"></a><a class="anchor" id="how"></a>
   <div class="wrap">
     <div class="sechead sechead--row">
-      <div><span class="kicker rv">The plan</span><h2 class="rv" style="--d:.05s">Three services. <span class="sp">One growth system.</span></h2></div>
-      <p class="lede rv" style="--d:.1s">Each one fixes a different leak. Together, ads pay the bills while SEO warms up, and automation makes sure no click is wasted.</p>
+      <div><span class="kicker rv">The plan</span><h2 class="rv" style="--d:.05s">Four services. <span class="sp">One growth system.</span></h2></div>
+      <p class="lede rv" style="--d:.1s">Each one fixes a different leak. Ads pay the bills while SEO warms up, automation makes sure no click is wasted, and videos put your real work in front of people.</p>
     </div>
-    <ol class="trio">
+    <ol class="trio trio--4">
       <li class="trio__i is-seo rv"><a href="#seo"><span class="trio__n">01 &middot; SEO</span><h3>Get found</h3><p>Google profile, map top 3, a page for every service and city, and more reviews.</p><span class="trio__t">Slow to build, then it compounds</span><span class="trio__p">from $1,097/mo</span></a></li>
       <li class="trio__i is-ads rv" style="--d:.08s"><a href="#ads"><span class="trio__n">02 &middot; Ads</span><h3>Get clicked now</h3><p>Google and Facebook/Instagram ads for businesses that cannot wait for SEO.</p><span class="trio__t">Calls this week</span><span class="trio__p">from $897/mo + ad spend</span></a></li>
       <li class="trio__i is-auto rv" style="--d:.16s"><a href="#automations"><span class="trio__n">03 &middot; Automation</span><h3>Don't lose them</h3><p>Instant text back, missed-call follow-up and review asks, day or night.</p><span class="trio__t">Answered in under a minute</span><span class="trio__p">from $347/mo</span></a></li>
+      <li class="trio__i is-vid rv" style="--d:.24s"><a href="#videos"><span class="trio__n">04 &middot; Videos</span><h3>Get seen</h3><p>Short videos made from your real jobs, for Reels, TikTok, Shorts and your ads.</p><span class="trio__t">Your work, in the feed</span><span class="trio__p">{videos_price_line()}</span></a></li>
     </ol>
   </div>
 </section>
@@ -273,6 +276,21 @@ HTML = f'''<!doctype html>
   </div>
 </section>
 
+<section class="sec is-vid" id="videos">
+  <a class="anchor" id="real-work-videos"></a>
+  <div class="wrap">
+    <div class="sechead sechead--row">
+      <div><span class="kicker rv">04 &middot; Real-work videos</span><h2 class="rv" style="--d:.05s">Your real work. <span class="sp">Made to be seen.</span></h2></div>
+      <p class="lede rv" style="--d:.1s">Send us the photos and clips from your jobs. We turn them into short videos for Reels, TikTok and Shorts. Your jobs, your crew. No stock footage.</p>
+    </div>
+    {vid.stage()}
+    <p class="rw-demo rv">Demo, drawn by us. Your videos are made from your own photos and clips.</p>
+    {vid.steps()}
+    <div class="feeds rv"><b>Made for the feeds people scroll</b><div class="chips__in">{vid.feeds()}</div></div>
+    <div class="rw-cta rv"><a class="btn btn--go btn--lg" href="#contact" data-plan="videos">Ask for a price <span class="arrow">&rarr;</span></a><a class="btn btn--ghost btn--lg" href="videos.html">How it works</a><p class="m">{"Priced per business. Asking is free, or add it to your free growth check." if not videos_price_line().startswith("from") else videos_price_line()}</p></div>
+  </div>
+</section>
+
 {plans_section()}
 
 <section class="sec" id="trades">
@@ -319,7 +337,7 @@ HTML = f'''<!doctype html>
       <div class="row"><label>Email *<input type="email" name="email" required autocomplete="email" placeholder="you@company.com"></label><label>Phone<input type="tel" name="phone" autocomplete="tel" placeholder="(480) 555-0100"></label></div>
       <label>Website or Instagram<input name="website" placeholder="yourbusiness.com or @yourbusiness"></label>
       <label>What would you like?<select name="interest" id="interest">
-        <option value="check">A free growth check</option><optgroup label="SEO"><option value="seo-starter">SEO: Local Starter, $1,097/mo</option><option value="seo-leader">SEO: Market Leader, $1,797/mo</option><option value="seo-valley">SEO: Valley Dominator, $2,997/mo</option></optgroup><optgroup label="Ads"><option value="ads-launch">Ads: Launch, $897/mo</option><option value="ads-growth">Ads: Growth, $1,497/mo</option><option value="ads-scale">Ads: Scale, $2,497/mo</option></optgroup><optgroup label="Automation"><option value="auto-single">Automation: Single, $347/mo</option><option value="auto-front">Automation: Front Office, $697/mo</option><option value="auto-autopilot">Automation: Autopilot, $1,197/mo</option></optgroup><option value="all">Full System, all three, $3,297/mo</option>
+        <option value="check">A free growth check</option><optgroup label="SEO"><option value="seo-starter">SEO: Local Starter, $1,097/mo</option><option value="seo-leader">SEO: Market Leader, $1,797/mo</option><option value="seo-valley">SEO: Valley Dominator, $2,997/mo</option></optgroup><optgroup label="Ads"><option value="ads-launch">Ads: Launch, $897/mo</option><option value="ads-growth">Ads: Growth, $1,497/mo</option><option value="ads-scale">Ads: Scale, $2,497/mo</option></optgroup><optgroup label="Automation"><option value="auto-single">Automation: Single, $347/mo</option><option value="auto-front">Automation: Front Office, $697/mo</option><option value="auto-autopilot">Automation: Autopilot, $1,197/mo</option></optgroup><optgroup label="Videos"><option value="videos">Real-work videos: ask for a price</option></optgroup><option value="all">Full System, all three, $3,297/mo</option>
         <option value="pool">I run a pool company (PoolPrime)</option><option value="other">Something else</option></select></label>
       <label>Anything we should know?<textarea name="message" id="message" placeholder="What you do, the towns you serve, and where your leads come from today."></textarea></label>
       <button class="btn btn--go btn--lg" type="submit" id="send">Send my request <span class="arrow">&rarr;</span></button>
@@ -339,6 +357,7 @@ HTML = f'''<!doctype html>
     <details><summary>How does ad management pricing work?</summary><p>You pay Google and Meta directly for the ads, on your own card. We charge a flat monthly fee: $897 for one platform, $1,497 for Google plus Facebook/Instagram, or $2,497 to scale, plus a one-time $797 launch. Premium AI ad creative is included.</p></details>
     <details><summary>Why do I need automation if I already run ads?</summary><p>Because most leads go to whoever answers first. A lead that comes in at 9 PM and waits until morning has usually booked someone else. Automation texts them back in under a minute, follows up missed calls, and asks happy customers for reviews.</p></details>
     <details><summary>How much does automation cost?</summary><p>One automation is $697 to build and $347 a month. Front Office, three working together, is $1,497 and $697 a month. Autopilot, up to eight, is $2,997 and $1,197 a month. The build price is fixed in writing before any work starts.</p></details>
+    <details><summary>What are real-work videos?</summary><p>Short videos made from the photos and clips you already take on the job: before and afters, the crew at work, the finished result. We clean them up and enhance them with AI, add captions and music, and size them for Reels, TikTok, Shorts and ads. The job in the video is always your real job. We never promise views or followers; nobody honestly can. Pricing is quoted per business, so ask and we will tell you.</p></details>
     <details><summary>Is there a discount for all three?</summary><p>Yes. The Full System (SEO Market Leader, Ads Growth and Automation Front Office) is $3,297 a month instead of $3,991, with a $997 setup instead of $2,294.</p></details>
     <details><summary>Why do you cost more than some agencies?</summary><p>Most local agencies charge around $1,000 a month for SEO and $500 to $1,500 to run ads. We sit just above that because premium AI ad creative is included, you talk to the people doing the work, you own every account, and there is no long contract.</p></details>
     <details><summary>Do I have to switch software?</summary><p>No. We work with your Google profile, your website, your phone and the apps you already use. If something cannot connect, we tell you before you pay.</p></details>
@@ -359,11 +378,11 @@ HTML = f'''<!doctype html>
 
 <footer>
   <div class="wrap foot">
-    <div class="l"><a class="brand" href="#top" aria-label="Clipcode, back to top"><img src="assets/brand/clipcode-wordmark.svg" alt="clipcode.ai" width="129" height="30"></a><a href="#seo">SEO</a><a href="#ads">Ads</a><a href="#automations">Automation</a><a href="poolprime/">PoolPrime.ai</a><a href="https://www.instagram.com/clipcode.ai/" target="_blank" rel="noopener">Instagram</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
+    <div class="l"><a class="brand" href="#top" aria-label="Clipcode, back to top"><img src="assets/brand/clipcode-wordmark.svg" alt="clipcode.ai" width="129" height="30"></a><a href="#seo">SEO</a><a href="#ads">Ads</a><a href="#automations">Automation</a><a href="videos.html">Videos</a><a href="poolprime/">PoolPrime.ai</a><a href="https://www.instagram.com/clipcode.ai/" target="_blank" rel="noopener">Instagram</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
     <div>&copy; <span id="yr">2026</span> Clipcode (formerly GreenAI Digital) &middot; Jaden Green, Gilbert, Arizona</div>
   </div>
 </footer>
-<script src="gai-ads.js?v=7"></script>
+<script src="gai-ads.js?v=8"></script>
 </body>
 </html>
 '''

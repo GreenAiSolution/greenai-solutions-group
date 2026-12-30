@@ -20,6 +20,23 @@ PRICING = {  # key: (tab, sub, accent class, note, [(name, price, per, bullets, 
    ('Autopilot','1,197','per month + $2,997 one-time build',['Up to 8 automations','Booking, reminders, rebooks and win-backs','New automations added as you grow'],'Go on autopilot','auto-autopilot',''),
  ]),
 }
+# ---- Real-work videos: PRICE NOT SET YET (2026-12-29) ----------------------------------------
+# Jaden has not picked a price. Until he does, every videos button on the site says "Ask for a price"
+# and sends the lead to the contact form with interest=videos (quoted, like the free growth check).
+# To publish a price later: set VIDEOS_FROM to the monthly number as a string, e.g. '497', set
+# VIDEOS_PER to what it covers, e.g. 'per month, 8 videos', then re-run tools/build_studio_home.py.
+# It is NOT in the PRICING tabs or the Full System bundle above; add a 'vid' row there only when the
+# tiers are decided. Then re-run tools/build_videos_page.py too (videos.html reads the same line).
+# Also update the 'How much does it cost?' FAQ answers in both generators.
+VIDEOS_FROM = None   # e.g. '497'
+VIDEOS_PER = None    # e.g. 'per month, 8 videos'
+
+def videos_price_line():
+    """Short price text for the services row and the videos section."""
+    if VIDEOS_FROM:
+        return f'from ${VIDEOS_FROM}/mo' + (f' &middot; {VIDEOS_PER}' if VIDEOS_PER else '')
+    return 'Ask for a price'
+
 WHY = [('A real person','You can call the people doing the work. No ticket queue, no account manager relay.'),
        ('Creative included','Premium AI ads come with ad management. Most agencies charge extra for creative.'),
        ('You own everything','Your Google profile, ad accounts, pages and data stay in your name.'),

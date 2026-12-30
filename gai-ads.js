@@ -8,7 +8,7 @@
 
   /* nav + progress */
   var nav=$('#nav'), prog=$('#progress'), burger=$('#burger'), links=$('#links');
-  var secIds=['seo','ads','automations','plans','trades','contact'];
+  var secIds=['seo','ads','automations','videos','plans','trades','contact'];
   var tick=false;
   function onScroll(){
     tick=false;
@@ -122,6 +122,9 @@
   /* plan + trade buttons prefill the form */
   var sel=$('#interest'), msg=$('#message');
   $$('[data-plan]').forEach(function(b){b.addEventListener('click',function(){ if(sel) sel.value=b.dataset.plan; });});
+  /* ?interest=videos (from videos.html) preselects that option, if it exists */
+  var qi=(location.search.match(/[?&]interest=([\w-]+)/)||[])[1];
+  if(sel&&qi&&$$('option',sel).some(function(o){return o.value===qi;})) sel.value=qi;
   $$('[data-trade]').forEach(function(b){b.addEventListener('click',function(){ if(sel) sel.value='trade'; if(msg&&!msg.value) msg.value='My trade: '+b.dataset.trade+'. '; });});
 
   /* form: same endpoint and payload shape as the rest of greenaidigital.com */
